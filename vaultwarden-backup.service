@@ -1,0 +1,9 @@
+[Unit]
+Description=Create an encrypted Vaultwarden backup on the standby Pi
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/vaultwarden-ha/backup.env
+ExecStart=/opt/vaultwarden-ha/backup.sh

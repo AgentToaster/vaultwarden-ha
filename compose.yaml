@@ -1,0 +1,52 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:${VAULTWARDEN_VERSION:?Set VAULTWARDEN_VERSION in .env}
+    restart: unless-stopped
+    environment:
+      DOMAIN: https://${DOMAIN:?Set DOMAIN in .env}
+      SIGNUPS_ALLOWED: ${SIGNUPS_ALLOWED:-false}
+      INVITATIONS_ALLOWED: "false"
+      WEBSOCKET_ENABLED: "true"
+    volumes:
+      - ${DATA_DIR:?Set DATA_DIR in .env}:/data
+    expose:
+      - "80"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    pids_limit: 128
+
+  caddy:
+    image: caddy:${CADDY_VERSION:?Set CADDY_VERSION in .env}
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    depends_on:
+      - vaultwarden
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    pids_limit: 128
+
+volumes:
+  caddy_data:
+  caddy_config:
